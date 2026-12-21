@@ -203,8 +203,8 @@ function Trends() {
           return (
             <div key={k} className="tcard">
               <div className="t"><span>{m.label}</span><b>{l ? `${num(l.fitness)} / ${num(l.fatigue)} / ${l.form > 0 ? '+' : ''}${num(l.form)}` : '–'}</b></div>
-              <LineChart height={96} series={[{ name: 'Fitness', color: '#12b5a6', points: p.map((x) => ({ d: x.d, v: x.fitness })) }, { name: 'Fatigue', color: '#ff7043', points: p.map((x) => ({ d: x.d, v: x.fatigue })) }, { name: 'Form', color: '#7c5cd6', dashed: true, points: p.map((x) => ({ d: x.d, v: x.form })) }]} />
-              <div className="legend" style={{ marginTop: 4 }}><span><span className="dot" style={{ background: '#12b5a6' }} />Fitness</span><span><span className="dot" style={{ background: '#ff7043' }} />Fatigue</span><span><span className="dot" style={{ background: '#7c5cd6' }} />Form</span></div>
+              <LineChart height={96} series={[{ name: 'Fitness', color: 'var(--c-fit)', points: p.map((x) => ({ d: x.d, v: x.fitness })) }, { name: 'Fatigue', color: 'var(--c-fat)', points: p.map((x) => ({ d: x.d, v: x.fatigue })) }, { name: 'Form', color: 'var(--c-form)', dashed: true, points: p.map((x) => ({ d: x.d, v: x.form })) }]} />
+              <div className="legend" style={{ marginTop: 4 }}><span><span className="dot" style={{ background: 'var(--c-fit)' }} />Fitness</span><span><span className="dot" style={{ background: 'var(--c-fat)' }} />Fatigue</span><span><span className="dot" style={{ background: 'var(--c-form)' }} />Form</span></div>
               {m.provisional && <div className="note">Fitness is still warming up (needs 42 days).</div>}
             </div>
           );
@@ -215,7 +215,7 @@ function Trends() {
         return (
           <div key={k} className="tcard">
             <div className="t"><span>{m.label}</span><b>{l ? `${num(l.v, 1)}${m.unit === '%' ? '%' : ''} ${m.unit && m.unit !== '%' ? m.unit : ''}` : '–'}</b></div>
-            <LineChart height={86} baseline={m.baseline} goal={goals ? m.goal : null} series={[{ name: m.label, color: 'var(--teal)', points: p }]} />
+            <LineChart height={86} baseline={m.baseline} goal={goals ? m.goal : null} series={[{ name: m.label, color: 'var(--accent)', points: p }]} />
             <div className="t" style={{ marginTop: 2 }}>
               <span className="dl" style={{ color: good == null ? 'var(--mute)' : good ? 'var(--good)' : 'var(--bad)' }}>{diff == null ? '' : `${diff > 0 ? '▲' : diff < 0 ? '▼' : '•'} ${num(Math.abs(diff), 1)} over ${range}`}</span>
               <span>{m.baseline != null ? `baseline ${num(m.baseline, 1)}` : ''}</span>
@@ -225,7 +225,7 @@ function Trends() {
       })}
       {!cards.length && !loading && <div className="empty">Pick a metric above.</div>}
       <div className="row"><span className="note">Dashed line = your own baseline.</span>
-        <button className={`chips`} style={{ margin: 0 }} onClick={() => setGoals((g) => !g)}><span className={goals ? 'on' : ''} style={{ font: '700 11px var(--sans)', border: '1px solid var(--line)', borderRadius: 20, padding: '3px 10px', background: goals ? 'var(--teal)' : 'var(--chip)', color: goals ? '#fff' : 'var(--mute)' }}>Show goals</span></button></div>
+        <button className={`chips`} style={{ margin: 0 }} onClick={() => setGoals((g) => !g)}><span className={goals ? 'on' : ''} style={{ font: '700 11px var(--sans)', border: '1px solid var(--line)', borderRadius: 20, padding: '3px 10px', background: goals ? 'var(--accent)' : 'var(--chip)', color: goals ? '#fff' : 'var(--mute)' }}>Show goals</span></button></div>
     </aside>
   );
 }

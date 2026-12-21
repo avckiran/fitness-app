@@ -1,0 +1,23 @@
+/* Classic theme: also the defaults every other theme starts from. A theme only needs to override what it changes. */
+:root {
+  --bg:#eef5f5; --card:#fff; --card2:#f6fafa; --ink:#16282f; --mute:#6b7f87; --line:#e3ecec; --seg:#eef5f5; --chip:#fff; --track:#e8f0f0;
+  --accent:#12b5a6; --accent2:#0a9488; --blue:#2f95f3; --pink:#f2557f; --orange:#ff7043; --purple:#7c5cd6; --good:#1fb36f; --warn:#f5a524; --bad:#f2557f;
+  --aer:#12b5a6; --str:#7c5cd6; --hiit:#ff7043; --rest:#b9c6cb;
+  --z1:#6bb8ff; --z2:#2fd3a4; --z3:#ffd25e; --z4:#ff9a4d; --z5:#ff5d5d;
+  --pill-good:#e3f7ee; --pill-warn:#fdf1dc; --pill-warn-ink:#b7791b; --pill-bad:#fde6ec; --pill-acc:#e0f6f3; --pill:#eef3f3;
+  --banner:#fff8e8; --banner-line:#f6e2b3; --shadow:0 2px 10px rgba(20,60,70,.06); --ringbg:#0f1a20; --chart-grid:#e3ecec; --chart-ink:#6b7f87;
+  --h-case:none; --h-ls:0; --r-lg:16px; --r-md:12px; --r-sm:8px; --r-pill:20px; --r-avatar:50%; --card-line:transparent;
+  --accent-ink:#fff; --nav-glow:0 4px 12px rgba(18,181,166,.35); --brand-bg:linear-gradient(135deg,var(--accent),var(--blue)); --avatar-bg:linear-gradient(135deg,var(--orange),var(--pink)); --avatar-ink:#fff;
+  --tile-fg:#fff; --tile-line:transparent; --tile-deco:rgba(255,255,255,.12); --tile-pill-bg:rgba(255,255,255,.25); --tile-pill-fg:#fff; --tile-spark:#fff;
+  --tile-plan:linear-gradient(135deg,#17c3b2,#0a9488); --tile-sleep:linear-gradient(135deg,#43a9f7,#2a74e0); --tile-load:linear-gradient(135deg,#8b6be0,#5b43c4); --tile-rec:linear-gradient(135deg,#f6688f,#e0405f);
+  --c-fit:#12b5a6; --c-fat:#ff7043; --c-form:#7c5cd6; --c-run:#2f95f3; --c-row:#7c5cd6; --c-hravg:#12b5a6; --c-hrmax:#ff5d5d; --c-hrmin:#6bb8ff;
+  --b1:#12b5a6; --b2:#7c5cd6; --b3:#ff7043; --b4:#2f95f3; --b5:#e9b730; --confetti:#12b5a6,#7c5cd6,#ff7043,#f6c453,#2f95f3,#f2557f;
+  --toast-award:linear-gradient(135deg,#f6c453,#e8932c);
+  --slab:'Roboto Slab','Rockwell','Zilla Slab',Georgia,serif; --sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+[data-theme='dark'] {
+  --bg:#0c171b; --card:#15252b; --card2:#1a2d34; --ink:#e7f1f3; --mute:#8ea5ad; --line:#26393f; --seg:#0f1d22; --chip:#15252b; --track:#223339;
+  --accent:#19c7b6; --accent2:#3fe0cf; --blue:#4aa3f5; --rest:#4b5f66;
+  --pill-good:#123a2b; --pill-warn:#3b2d10; --pill-warn-ink:#f5b94a; --pill-bad:#40182a; --pill-acc:#0f3b38; --pill:#1f3238;
+  --banner:#2b2410; --banner-line:#4a3d17; --shadow:0 2px 12px rgba(0,0,0,.35); --ringbg:#07100f; --chart-grid:#26393f; --chart-ink:#8ea5ad;
+}

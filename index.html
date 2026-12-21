@@ -18,6 +18,7 @@
         var t = localStorage.getItem('hz_theme') || 'system';
         var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.dataset.style = localStorage.getItem('hz_style') || 'classic';
       } catch (e) {}
     </script>
   </head>

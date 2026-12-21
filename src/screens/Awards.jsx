@@ -7,7 +7,8 @@ import { Pill, Skeleton, StateBanner } from '../components/Common.jsx';
 import { dayShort, lb, mi, mmss, num, pace } from '../lib/format.js';
 
 const BADGE_ICON = { first_session: Zap, strength_10: Dumbbell, strength_50: Dumbbell, zone2_week_100: HeartPulse, row_1000m: Waves, run_1_mile: Footprints, comeback: Flame };
-const BADGE_COLOR = ['#12b5a6', '#7c5cd6', '#ff7043', '#2f95f3', '#e9b730'];
+const BADGE_COLOR = ['var(--b1)', 'var(--b2)', 'var(--b3)', 'var(--b4)', 'var(--b5)'];
+const PIECE_VAR = { aerobic: 'var(--aer)', strength: 'var(--str)', hiit: 'var(--hiit)' };
 const short = (n) => n.replace(/\s*\(.*\)\s*$/, '');
 
 function MedalCard({ m }) {
@@ -22,9 +23,9 @@ function MedalCard({ m }) {
             const P = PIECES.find((x) => x.key === p.key); const Icon = P.Icon;
             return (
               <div key={p.key} className="pieceRow" style={{ opacity: p.earned ? 1 : 0.85 }}>
-                <div className="row"><b><Icon size={15} style={{ verticalAlign: '-2px', color: p.earned ? P.color : 'var(--mute)' }} /> {p.label}</b><span className="note">{p.weeks_hit} of {p.weeks_needed} weeks{p.earned ? ' · earned' : ''}</span></div>
+                <div className="row"><b><Icon size={15} style={{ verticalAlign: '-2px', color: p.earned ? PIECE_VAR[p.key] : 'var(--mute)' }} /> {p.label}</b><span className="note">{p.weeks_hit} of {p.weeks_needed} weeks{p.earned ? ' · earned' : ''}</span></div>
                 <div className="note">{p.goal}</div>
-                <div className="pbar">{p.weeks.map((w) => <i key={w.week} title={`Week ${w.week}: ${num(w.value)} of ${num(w.target)}`} className={w.hit ? 'hit' : w.open ? 'open' : ''} style={{ '--c': P.color, '--f': `${Math.round(w.fill * 100)}%` }} />)}</div>
+                <div className="pbar">{p.weeks.map((w) => <i key={w.week} title={`Week ${w.week}: ${num(w.value)} of ${num(w.target)}`} className={w.hit ? 'hit' : w.open ? 'open' : ''} style={{ '--c': PIECE_VAR[p.key], '--f': `${Math.round(w.fill * 100)}%` }} />)}</div>
               </div>
             );
           })}

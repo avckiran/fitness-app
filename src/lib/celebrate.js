@@ -1,8 +1,10 @@
 // Confetti: one short burst on a full-screen canvas that removes itself. No library.
-const COLORS = ['#12b5a6', '#7c5cd6', '#ff7043', '#f6c453', '#2f95f3', '#f2557f'];
+// colours come from the active theme (--confetti), so the burst matches the look
+const colors = () => getComputedStyle(document.documentElement).getPropertyValue('--confetti').split(',').map((c) => c.trim()).filter(Boolean);
 
 export function confetti(count = 140) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const COLORS = colors();
   const cv = document.createElement('canvas');
   cv.className = 'confetti';
   const dpr = window.devicePixelRatio || 1;

@@ -7,12 +7,13 @@ import { LineChart, StackedBars } from '../components/Charts.jsx';
 import { dayShort, lb, hm, mi, mmss, num } from '../lib/format.js';
 
 const ZC = ['var(--z1)', 'var(--z2)', 'var(--z3)', 'var(--z4)', 'var(--z5)'];
-const CLASS_COLOR = { run: '#2f95f3', row: '#7c5cd6' };
+const CLASS_COLOR = { run: 'var(--c-run)', row: 'var(--c-row)' };
 const CLASS_NAME = { walk: 'Walk', run: 'Run', row: 'Row', hike: 'Hike', cycle: 'Cycle', elliptical: 'Elliptical', swim: 'Swim', stairs: 'Stairs' };
 
 // ---------------------------------------------------------------- weekly load
 function Load({ weekly }) {
-  const [sel, setSel] = useState(weekly.length - 1);
+  // start on the latest week that has training in it (a brand new week is still empty)
+  const [sel, setSel] = useState(weekly.reduce((last, w, i) => (w.load > 0 ? i : last), weekly.length - 1));
   const bars = weekly.map((w) => ({ label: dayShort(w.week_start), parts: [{ v: w.aerobic_min, color: 'var(--aer)' }, { v: w.hiit_min, color: 'var(--hiit)' }, { v: w.strength_min, color: 'var(--str)' }] }));
   const cur = weekly[sel]; const prev = weekly[sel - 1];
   const chg = prev && prev.load ? Math.round(((cur.load - prev.load) / prev.load) * 100) : null;
@@ -89,7 +90,7 @@ function Aerobic({ aerobic }) {
               <p className="sub" style={{ marginTop: 8 }}>Heart rate per session</p>
               <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ maxWidth: 'none' }} role="img" aria-label="Minimum, average and maximum heart rate per session">
                 {[lo, (lo + hi) / 2, hi].map((t) => <g key={t}><line x1={L} x2={W} y1={Y(t)} y2={Y(t)} stroke="var(--chart-grid)" /><text x={L - 5} y={Y(t) + 3} fontSize="9" textAnchor="end" fill="var(--chart-ink)">{Math.round(t)}</text></g>)}
-                {[['hr_max', '#ff5d5d'], ['hr_avg', '#12b5a6'], ['hr_min', '#6bb8ff']].map(([k, c]) => (
+                {[['hr_max', 'var(--c-hrmax)'], ['hr_avg', 'var(--c-hravg)'], ['hr_min', 'var(--c-hrmin)']].map(([k, c]) => (
                   <g key={k}>
                     <path d={line(k)} fill="none" stroke={c} strokeWidth={k === 'hr_avg' ? 2.4 : 1.6} strokeLinejoin="round" opacity=".9" />
                     {list.map((x, i) => <circle key={i} cx={X(i)} cy={Y(x[k])} r={k === 'hr_avg' ? 3 : 2} fill={c} opacity={dim(x) ? 0.25 : 1} onClick={() => setSel(i)} />)}
@@ -102,7 +103,7 @@ function Aerobic({ aerobic }) {
           <div className="legend">
             {['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4', 'Zone 5'].map((z, i) => <span key={z}><span className="dot" style={{ background: ZC[i] }} />{z}</span>)}
             <span><span className="dot" style={{ background: CLASS_COLOR.run }} />Run</span><span><span className="dot" style={{ background: CLASS_COLOR.row }} />Row</span>
-            <span><span className="dot" style={{ background: '#6bb8ff' }} />Min HR</span><span><span className="dot" style={{ background: '#12b5a6' }} />Avg HR</span><span><span className="dot" style={{ background: '#ff5d5d' }} />Max HR</span>
+            <span><span className="dot" style={{ background: 'var(--c-hrmin)' }} />Min HR</span><span><span className="dot" style={{ background: 'var(--c-hravg)' }} />Avg HR</span><span><span className="dot" style={{ background: 'var(--c-hrmax)' }} />Max HR</span>
           </div>
           <div className="daybox">
             {s ? <><b>{dayShort(s.date)} · {s.title}</b> · {hm(s.minutes)}{s.distance_mi != null ? ` · ${mi(s.distance_mi)}` : ''}
@@ -122,8 +123,8 @@ function Capacity({ cap }) {
   return (
     <div className="grid3">
       <div className="cap"><div className="ic" style={{ background: 'var(--z2)' }}><HeartPulse size={17} /></div><div className="sub">Longest Zone 2 session</div><div className="v">{z ? `${z.zone2_min} min` : '–'}</div><div className="sm">{z ? `${dayShort(z.date)} · ${z.title}` : 'No Zone 2 time recorded yet'}</div></div>
-      <div className="cap"><div className="ic" style={{ background: '#2f95f3' }}><Footprints size={17} /></div><div className="sub">Longest run</div><div className="v">{r ? mi(r.distance_mi) : '–'}</div><div className="sm">{r ? `${r.minutes} min · ${dayShort(r.date)}` : 'No run recorded yet'}</div></div>
-      <div className="cap"><div className="ic" style={{ background: '#7c5cd6' }}><Waves size={17} /></div><div className="sub">1000 m row</div><div className="v">{row[0]}</div><div className="sm">{row[1]}</div></div>
+      <div className="cap"><div className="ic" style={{ background: 'var(--c-run)' }}><Footprints size={17} /></div><div className="sub">Longest run</div><div className="v">{r ? mi(r.distance_mi) : '–'}</div><div className="sm">{r ? `${r.minutes} min · ${dayShort(r.date)}` : 'No run recorded yet'}</div></div>
+      <div className="cap"><div className="ic" style={{ background: 'var(--c-row)' }}><Waves size={17} /></div><div className="sub">1000 m row</div><div className="v">{row[0]}</div><div className="sm">{row[1]}</div></div>
     </div>
   );
 }

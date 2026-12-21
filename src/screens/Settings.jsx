@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bell, CheckCircle2, CircleSlash, Database, Loader2, LogOut, Moon, RefreshCw, Server, Sun, SunMoon, UserRound, XCircle } from 'lucide-react';
 import { API_HOST, MOCK, call, get, logout, useGet } from '../api.js';
 import { useApp } from '../ctx.js';
+import { STYLES } from '../themes/index.js';
 import TopBar from '../components/TopBar.jsx';
 import { Pill, Skeleton, StateBanner } from '../components/Common.jsx';
 import { useToast } from '../components/Toasts.jsx';
@@ -16,9 +17,19 @@ function b64(key) {
 }
 
 function Appearance() {
-  const { theme: [mode, setMode] } = useApp();
+  const { theme: [mode, setMode, , style, setStyle] } = useApp();
   return (
     <div className="card"><h3>Appearance</h3>
+      <p className="sub">Style</p>
+      <div className="styles">
+        {STYLES.map((s) => (
+          <button key={s.id} className={`stylecard ${style === s.id ? 'on' : ''}`} onClick={() => setStyle(s.id)} aria-pressed={style === s.id}>
+            <span className="sw3">{s.swatch.map((c) => <i key={c} style={{ background: c }} />)}</span>
+            <b>{s.label}</b><small>{s.note}</small>
+          </button>
+        ))}
+      </div>
+      <p className="sub" style={{ marginTop: 14 }}>Light or dark</p>
       <div className="seg">{[['system', 'Match device', SunMoon], ['light', 'Light', Sun], ['dark', 'Dark', Moon]].map(([k, l, I]) => <button key={k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}><I size={13} style={{ verticalAlign: '-2px' }} /> {l}</button>)}</div>
     </div>
   );
@@ -107,7 +118,7 @@ function Sync({ s, reload }) {
       {log.loading && !log.data && <div className="skel" style={{ height: 80 }} />}
       {log.data?.runs.map((r) => (
         <div key={r.id} className="logrow" onClick={() => setOpen(open === r.id ? null : r.id)}>
-          <div className="row">{{ ok: <CheckCircle2 size={16} color="var(--good)" />, failed: <XCircle size={16} color="var(--bad)" />, running: <Loader2 size={16} color="var(--teal)" className="spinning" />, stuck: <CircleSlash size={16} color="var(--mute)" /> }[state(r)]}<span style={{ flex: 1 }}>{dateTime(r.started_at)}{state(r) === 'running' ? ' · running…' : state(r) === 'stuck' ? ' · interrupted' : ''}</span><span className="note">{r.trigger} · {r.host}</span></div>
+          <div className="row">{{ ok: <CheckCircle2 size={16} color="var(--good)" />, failed: <XCircle size={16} color="var(--bad)" />, running: <Loader2 size={16} color="var(--accent)" className="spinning" />, stuck: <CircleSlash size={16} color="var(--mute)" /> }[state(r)]}<span style={{ flex: 1 }}>{dateTime(r.started_at)}{state(r) === 'running' ? ' · running…' : state(r) === 'stuck' ? ' · interrupted' : ''}</span><span className="note">{r.trigger} · {r.host}</span></div>
           {open === r.id && <ul className="bul" style={{ marginTop: 6 }}>{r.lines.length ? r.lines.map((l, i) => <li key={i} className={/ failed: /.test(l) ? 'flag' : ''}>{l}</li>) : <li>{state(r) === 'running' ? 'Still running. Nothing to report yet.' : state(r) === 'stuck' ? 'This run never finished, most likely because the server restarted while it ran.' : 'No details were recorded.'}</li>}</ul>}
         </div>
       ))}
