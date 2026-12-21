@@ -1,0 +1,80 @@
+/* Sporty: deep navy and hot orange, condensed uppercase headings, sharp flat cards.
+   Starts from the Classic values and overrides only what it changes. */
+
+[data-style='sporty'] {
+  --slab:'Barlow Condensed','Oswald','Arial Narrow',Impact,sans-serif;
+  --h-case:uppercase; --h-ls:.03em;
+  --r-lg:6px; --r-md:5px; --r-sm:4px; --r-pill:4px; --r-avatar:6px;
+  --shadow:none; --nav-glow:none;
+  --brand-bg:var(--accent); --avatar-bg:var(--accent); --avatar-ink:var(--accent-ink);
+  /* tiles are plain cards with a thin accent bar */
+  --tile-fg:var(--ink); --tile-line:var(--line); --tile-deco:transparent; --tile-pill-bg:var(--pill); --tile-pill-fg:var(--ink); --tile-spark:var(--accent);
+  --tile-plan:var(--card); --tile-sleep:var(--card); --tile-load:var(--card); --tile-rec:var(--card);
+  --toast-award:linear-gradient(135deg,#ffb347,#ff5a1f);
+  /* data colours: blues and orange, zones keep their meaning */
+  --aer:#2aa8e0; --str:#7480f2; --hiit:#ff5a1f;
+  --c-fit:#ff5a1f; --c-fat:#2aa8e0; --c-form:#aab6d3; --c-run:#2aa8e0; --c-row:#7480f2; --c-hravg:#ff5a1f; --c-hrmax:#ff4d4d; --c-hrmin:#5b8def;
+  --b1:#ff5a1f; --b2:#2aa8e0; --b3:#7480f2; --b4:#ffb347; --b5:#aab6d3;
+  --confetti:#ff5a1f,#ff8a4d,#ffb347,#2aa8e0,#f2f5fb,#7480f2;
+  --blue:#2aa8e0; --purple:#7480f2; --orange:#ff5a1f; --pink:#ff4d4d;
+}
+[data-style='sporty'][data-theme='light'] {
+  --bg:#f2f4f8; --card:#fff; --card2:#eef1f6; --ink:#0b1630; --mute:#5a6684; --line:#d8deea; --seg:#e8ecf4; --chip:#fff; --track:#e3e8f1;
+  --accent:#d93f06; --accent2:#d93f06; --accent-ink:#fff; --card-line:#d8deea;
+  --rest:#aab4cb; --good:#12945b; --warn:#c77700; --bad:#d6334a;
+  --pill-good:#dcf3e8; --pill-warn:#fbecd0; --pill-warn-ink:#9a5b00; --pill-bad:#fbe0e4; --pill-acc:#fde6dc; --pill:#e8ecf4;
+  --banner:#fff4e0; --banner-line:#f1d9a6; --ringbg:#0b1630; --chart-grid:#e1e6f0; --chart-ink:#5a6684;
+}
+[data-style='sporty'][data-theme='dark'] {
+  --bg:#0a1020; --card:#121b33; --card2:#18233f; --ink:#f2f5fb; --mute:#8d9ab8; --line:#243253; --seg:#0e1730; --chip:#121b33; --track:#1d2a49;
+  --accent:#ff5a1f; --accent2:#ff7a45; --accent-ink:#0a1020; --card-line:#243253;
+  --rest:#4a587a; --good:#2fd28b; --warn:#ffb347; --bad:#ff5d6e;
+  --pill-good:#0f3326; --pill-warn:#3a2a0d; --pill-warn-ink:#ffb347; --pill-bad:#3d1420; --pill-acc:#3a1c10; --pill:#1d2a49;
+  --banner:#2b2410; --banner-line:#4a3d17; --ringbg:#060a15; --chart-grid:#1f2c4b; --chart-ink:#8d9ab8;
+}
+
+/* type: condensed type runs small, so sizes go up */
+[data-style='sporty'] .top h2 { font-size:34px; font-weight:700; }
+[data-style='sporty'] .card h3 { font-size:21px; font-weight:700; }
+[data-style='sporty'] .card h3 small, [data-style='sporty'] .card h3 .pill { text-transform:none; letter-spacing:0; }
+[data-style='sporty'] .brand { font-size:24px; font-weight:700; }
+[data-style='sporty'] .tile .val { font-size:32px; font-weight:700; }
+[data-style='sporty'] .tri b { font-size:40px; font-weight:700; }
+[data-style='sporty'] .cap .v { font-size:34px; font-weight:700; }
+[data-style='sporty'] .tcard .t b { font-size:23px; font-weight:700; }
+[data-style='sporty'] .wk button.dn, [data-style='sporty'] .daybox b { font-size:20px; }
+[data-style='sporty'] .rec-name, [data-style='sporty'] .login .brand { font-size:16px; }
+[data-style='sporty'] .login .brand { font-size:30px; }
+[data-style='sporty'] .avatar { font-size:16px; }
+
+/* navigation: uppercase labels, solid orange for the active item */
+[data-style='sporty'] nav.side { border-right:1px solid var(--line); }
+[data-style='sporty'] nav.side button { font:700 16px var(--slab); text-transform:uppercase; letter-spacing:.06em; border-radius:var(--r-sm); }
+[data-style='sporty'] nav.side button.on { box-shadow:inset 4px 0 0 var(--ink); }
+
+/* tiles: neutral card, accent bar on top, label in grey */
+[data-style='sporty'] .tile::before { content:''; position:absolute; left:0; top:0; right:0; height:4px; background:var(--accent); }
+[data-style='sporty'] .tile .lab { opacity:1; color:var(--mute); letter-spacing:.1em; }
+[data-style='sporty'] .tile .sm { opacity:1; color:var(--mute); }
+[data-style='sporty'] .tile .val { color:var(--ink); }
+[data-style='sporty'] .zone i { box-shadow:0 0 0 2px var(--card); }
+
+/* controls: flat and square */
+[data-style='sporty'] .iconbtn, [data-style='sporty'] .fresh { box-shadow:none; }
+[data-style='sporty'] .seg button.on { box-shadow:none; background:var(--accent); color:var(--accent-ink); }
+[data-style='sporty'] .chips button, [data-style='sporty'] .tabs button, [data-style='sporty'] .tabs select { text-transform:uppercase; letter-spacing:.04em; font-size:11px; }
+[data-style='sporty'] .btn { text-transform:uppercase; letter-spacing:.05em; border-radius:var(--r-sm); }
+[data-style='sporty'] .pill { text-transform:uppercase; letter-spacing:.05em; font-size:10.5px; }
+[data-style='sporty'] .sub { color:var(--mute); }
+[data-style='sporty'] .cal .d.is-today, [data-style='sporty'] .wk button.dn.sel { outline-color:var(--accent); }
+[data-style='sporty'] .wk button.dn { border-radius:var(--r-sm); }
+[data-style='sporty'] .bul li::before { border-radius:1px; width:7px; height:7px; }
+[data-style='sporty'] .sw { border-radius:4px; } [data-style='sporty'] .sw::after { border-radius:2px; }
+[data-style='sporty'] .toast { border-radius:var(--r-sm); text-transform:uppercase; letter-spacing:.04em; font-weight:800; }
+[data-style='sporty'] .badge .b { border-radius:var(--r-md); }
+[data-style='sporty'] .login input { border-radius:var(--r-sm); }
+
+@media (max-width:980px) {
+  [data-style='sporty'] nav.side button { font-size:13px; letter-spacing:.04em; }
+  [data-style='sporty'] nav.side button.on { box-shadow:inset 0 3px 0 var(--ink); }
+}

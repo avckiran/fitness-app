@@ -6,7 +6,11 @@ import '@fontsource/manrope/500.css';
 import '@fontsource/manrope/600.css';
 import '@fontsource/manrope/700.css';
 import '@fontsource/manrope/800.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import './themes/classic.css';
 import './styles.css';
+import './themes/sporty.css';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(<App />);

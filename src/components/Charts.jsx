@@ -13,7 +13,7 @@ export function niceRange(vals, pad = 0.12) {
 }
 const tickFmt = (v) => (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10);
 
-export function Sparkline({ values, color = '#fff', height = 30, fill = true }) {
+export function Sparkline({ values, color = 'var(--tile-spark)', height = 30, fill = true }) {
   if (!values || values.length < 2) return null;
   const [lo, hi] = niceRange(values, 0.1);
   const pts = values.map((v, i) => [(i / (values.length - 1)) * 200, 30 - ((v - lo) / (hi - lo)) * 28 - 1]);
@@ -122,9 +122,9 @@ export function ScoreRing({ value, size = 76, label }) {
   const r = size / 2 - 6; const c = 2 * Math.PI * r; const f = Math.min(1, (value || 0) / 100);
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#fff" strokeOpacity=".25" strokeWidth="7" />
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${f * c} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
-      <text x={size / 2} y={size / 2 + 6} textAnchor="middle" fontFamily="var(--slab)" fontWeight="700" fontSize="20" fill="#fff">{label ?? value}</text>
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--tile-fg)" strokeOpacity=".25" strokeWidth="7" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--tile-fg)" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${f * c} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      <text x={size / 2} y={size / 2 + 6} textAnchor="middle" fontFamily="var(--slab)" fontWeight="700" fontSize="20" fill="var(--tile-fg)">{label ?? value}</text>
     </svg>
   );
 }
