@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, CheckCircle2, Database, LogOut, Moon, RefreshCw, Server, Sun, SunMoon, UserRound, XCircle } from 'lucide-react';
+import { Bell, CheckCircle2, CircleSlash, Database, Loader2, LogOut, Moon, RefreshCw, Server, Sun, SunMoon, UserRound, XCircle } from 'lucide-react';
 import { API_HOST, MOCK, call, get, logout, useGet } from '../api.js';
 import { useApp } from '../ctx.js';
 import TopBar from '../components/TopBar.jsx';
@@ -73,17 +73,30 @@ function Notifications({ s, reload }) {
   );
 }
 
-function Sync({ s }) {
+function Sync({ s, reload }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const log = useGet('/sync-log?limit=15');
   const [open, setOpen] = useState(null);
   const sync = s.sync; const last = sync.last_sync;
+  // After "Sync now": look at the log every 4 seconds until that run is finished, then say how it went
   const run = async () => {
     setBusy(true);
-    try { await call('POST', '/sync'); toast('Sync started'); setTimeout(() => { log.reload(); setBusy(false); }, 9000); }
-    catch (e) { toast(e.status === 409 ? 'A sync is already running' : 'Could not start a sync'); setBusy(false); }
+    try { await call('POST', '/sync'); toast('Sync started'); }
+    catch (e) { toast(e.status === 409 ? 'A sync is already running' : 'Could not start a sync'); setBusy(false); return; }
+    for (let i = 0; i < 30; i += 1) {
+      await new Promise((r) => setTimeout(r, 4000));
+      try {
+        const { data: { runs } } = await get('/sync-log?limit=15');
+        const top = runs.find((x) => x.kind === 'sync');
+        log.reload();
+        if (top && !top.running) { toast(top.ok ? 'Sync finished' : 'Sync finished with errors. Tap the run to see why.', 'info'); break; }
+      } catch { /* try again */ }
+    }
+    setBusy(false); reload();
   };
+  // A run with no end time that started over 15 minutes ago was cut off (for example by a restart)
+  const state = (r) => (r.running ? (Date.now() - new Date(r.started_at) > 15 * 60000 ? 'stuck' : 'running') : r.ok ? 'ok' : 'failed');
   return (
     <div className="card"><h3><span><RefreshCw size={18} /> Sync</span><button className="btn pri" disabled={busy} onClick={run}>{busy ? 'Syncing…' : 'Sync now'}</button></h3>
       <div className="kv"><span>Automatic sync</span><b>{sync.enabled_on_this_server ? `every ${sync.every_hours} hours` : 'off on this server'}</b></div>
@@ -94,8 +107,8 @@ function Sync({ s }) {
       {log.loading && !log.data && <div className="skel" style={{ height: 80 }} />}
       {log.data?.runs.map((r) => (
         <div key={r.id} className="logrow" onClick={() => setOpen(open === r.id ? null : r.id)}>
-          <div className="row">{r.ok ? <CheckCircle2 size={16} color="var(--good)" /> : <XCircle size={16} color="var(--bad)" />}<span style={{ flex: 1 }}>{dateTime(r.started_at)}</span><span className="note">{r.trigger} · {r.host}</span></div>
-          {open === r.id && <ul className="bul" style={{ marginTop: 6 }}>{r.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+          <div className="row">{{ ok: <CheckCircle2 size={16} color="var(--good)" />, failed: <XCircle size={16} color="var(--bad)" />, running: <Loader2 size={16} color="var(--teal)" className="spinning" />, stuck: <CircleSlash size={16} color="var(--mute)" /> }[state(r)]}<span style={{ flex: 1 }}>{dateTime(r.started_at)}{state(r) === 'running' ? ' · running…' : state(r) === 'stuck' ? ' · interrupted' : ''}</span><span className="note">{r.trigger} · {r.host}</span></div>
+          {open === r.id && <ul className="bul" style={{ marginTop: 6 }}>{r.lines.length ? r.lines.map((l, i) => <li key={i} className={/ failed: /.test(l) ? 'flag' : ''}>{l}</li>) : <li>{state(r) === 'running' ? 'Still running. Nothing to report yet.' : state(r) === 'stuck' ? 'This run never finished, most likely because the server restarted while it ran.' : 'No details were recorded.'}</li>}</ul>}
         </div>
       ))}
     </div>
@@ -115,7 +128,7 @@ export default function Settings() {
         {data && (
           <>
             <Notifications s={data} reload={reload} />
-            <Sync s={data} />
+            <Sync s={data} reload={reload} />
             <div className="cols c2">
               <div className="card"><h3><span><Database size={18} /> Data sources</span></h3>
                 {data.sources.map((x) => (
