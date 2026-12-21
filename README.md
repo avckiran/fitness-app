@@ -16,7 +16,7 @@ Open the address it prints. Sample data is made up and built around today's date
 ## Run it against the real API
 
 ```
-cp .env.example .env     # put your API address in VITE_API_URL
+cp .env.example .env    # put your API address in VITE_API_URL
 npm run dev
 ```
 
