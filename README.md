@@ -2,6 +2,8 @@
 
 A small React app (plain JavaScript, Vite) for one person. It reads the fitness API that runs on the home server and shows Home, Training, Awards and Settings. Nutrition is a placeholder.
 
+This is a personal Application. 
+
 ## Try it with sample data (no server needed)
 
 ```
