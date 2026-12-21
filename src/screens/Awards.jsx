@@ -55,11 +55,11 @@ function Plaques({ list }) {
 function ThisWeek({ list, streak }) {
   return (
     <div className="card">
-      <h3><span><Trophy size={18} /> New records this week</span>{streak.current_streak_weeks > 0 && <Pill tone="acc">{streak.current_streak_weeks} week streak</Pill>}</h3>
+      <h3><span><Trophy size={18} /> New records this week</span>{streak?.current_streak_weeks > 0 && <Pill tone="acc">{streak.current_streak_weeks} week streak</Pill>}</h3>
       {!list.length ? <div className="empty">No new records yet this week. Beat a previous best and a gold plaque appears here.</div> : (
         <div className="recs">
           {list.map((r) => {
-            const e = r.beat.includes('e1rm'); const w = r.beat.includes('top_weight');
+            const beat = r.beat || []; const e = beat.includes('e1rm'); const w = beat.includes('weight') || beat.includes('top_weight');
             return <RecordPlaque key={r.exercise + r.on_date} exercise={r.exercise} text={e ? `${lb(r.new_e1rm_lb)} est. 1RM` : `${lb(r.new_top_weight_lb)} top`} delta={e && r.delta_e1rm_lb ? `+${num(r.delta_e1rm_lb, 1)} lb` : w ? `was ${lb(r.previous_top_weight_lb)}` : ''} />;
           })}
         </div>
@@ -90,7 +90,7 @@ function Records({ rec }) {
         <h3><span><HeartPulse size={18} /> Aerobic records</span></h3>
         <table><thead><tr><th>Record</th><th className="r">Best</th><th className="r">When</th></tr></thead>
           <tbody>{rows.map(([n, v, d]) => <tr key={n}><td>{n}</td><td className="r"><b>{v || '–'}</b></td><td className="r">{v && d ? dayShort(d) : ''}</td></tr>)}</tbody></table>
-        {rec.streak.longest_streak_weeks > 0 && <div className="note" style={{ marginTop: 10 }}>Longest streak of weeks with a new record: {rec.streak.longest_streak_weeks}</div>}
+        {rec.streak?.longest_streak_weeks > 0 && <div className="note" style={{ marginTop: 10 }}>Longest streak of weeks with a new record: {rec.streak.longest_streak_weeks}</div>}
       </div>
     </div>
   );

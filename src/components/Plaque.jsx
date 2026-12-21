@@ -23,9 +23,9 @@ export function WeekPlaque({ week, tier, state, pct, noPlan }) {
       {locked && state === 'future' && <Lock x="22" y="24" width="20" height="20" color="var(--mute)" strokeWidth={2} />}
       {locked && state !== 'future' && <text x="32" y="45" textAnchor="middle" fontSize="20" fill="var(--mute)" fontFamily="var(--slab)" fontWeight="700">–</text>}
       {!locked && <>
-        <text x="32" y="25" textAnchor="middle" fontSize="7.5" fontWeight="800" fill={t[3]} opacity=".8" letterSpacing="1.2">WEEK</text>
-        <text x="32" y="48" textAnchor="middle" fontSize="23" fontWeight="700" fill={t[3]} fontFamily="var(--slab)">{week}</text>
-        {state === 'final' && <Check x="24" y="52" width="16" height="12" color={t[3]} strokeWidth={3} />}
+        <text x="32" y="25" textAnchor="middle" fontSize="7.5" fontWeight="800" fill={t ? t[3] : 'var(--mute)'} opacity=".8" letterSpacing="1.2">WEEK</text>
+        <text x="32" y="48" textAnchor="middle" fontSize="23" fontWeight="700" fill={t ? t[3] : 'var(--mute)'} fontFamily="var(--slab)">{week}</text>
+        {t && state === 'final' && <Check x="24" y="52" width="16" height="12" color={t[3]} strokeWidth={3} />}
       </>}
       {noPlan && <text x="32" y="60" textAnchor="middle" fontSize="6" fill="var(--mute)">no plan</text>}
     </svg>
