@@ -157,7 +157,7 @@ function home() {
   return {
     as_of: new Date().toISOString(), date: TODAY,
     today: { plan: t.planned, actual: t.actual, status: t.status,
-      sleep: { available: true, date: TODAY, is_today: true, score: 91, efficiency_pct: 91.4, asleep_min: 459, in_bed_min: 502, stages_min: { rem: 104, core: 262, deep: 93, awake: 43 }, bed_at: bed.toISOString(), wake_at: wake.toISOString(), wake_count: 3 },
+      sleep: { available: true, date: TODAY, night_of: addDays(TODAY, -1), is_today: true, score: 91, efficiency_pct: 91.4, asleep_min: 459, in_bed_min: 502, stages_min: { rem: 104, core: 262, deep: 93, awake: 43 }, bed_at: bed.toISOString(), wake_at: wake.toISOString(), wake_count: 3 },
       load: { available: true, date: TODAY, fitness: ll.fitness, fatigue: ll.fatigue, form: ll.form, today_load: ll.load, ratio, verdict_key: verdict[0], verdict: verdict[1], provisional: false, days_of_data: 200, note: null },
       recovery: { available: true, date: TODAY, hrv_ms: hrv.v, hrv_baseline_ms: r1(hb), hrv_delta_ms: r1(hrv.v - hb), resting_hr: last(rhrAll).v, resting_hr_baseline: r1(mean(rhrAll.slice(-28))), spark_hrv: hrvAll.slice(-10).map((x) => x.v) } },
     week: { start: wkStart(TODAY), end: addDays(wkStart(TODAY), 6), ring_goals: { move_kcal: 540, exercise_min: 30, stand_hours: 12 }, days: Array.from({ length: 7 }, (_, i) => dayObj(addDays(wkStart(TODAY), i))) },
@@ -267,14 +267,14 @@ function awards() {
 }
 
 function settings() {
-  const now = Date.now(); const nextRun = new Date(Math.ceil(now / 10800000) * 10800000).toISOString();
+  const now = Date.now(); const nextRun = (() => { const d = new Date(now); d.setMinutes(0, 0, 0); for (const h of [10, 21, 34]) { const t = new Date(d); t.setHours(h); if (t > now) return t.toISOString(); } })();
   return {
     profile: { timezone: 'America/New_York', hr_max_bpm: 185, hr_zones: [{ zone: 1, from: null, to: 145 }, { zone: 2, from: 146, to: 154 }, { zone: 3, from: 155, to: 163 }, { zone: 4, from: 164, to: 171 }, { zone: 5, from: 172, to: null }], display_units: { weight: 'lb', distance: 'mi', temperature: 'f' } },
     ring_goals: { move_kcal: 540, exercise_min: 30, stand_hours: 12 }, mix_targets: { aerobic: 50, strength: 35, hiit: 15 }, horizon: HORIZON,
     notifications: { morning_plan: true, evening_unlogged: true, new_award: true, stale_data: false, weekly_review: true },
     sources: [['hevy_api', 1], ['healthfit_workouts', 2], ['healthfit_health', 2]].map(([source, h]) => ({ source, last_success_at: new Date(now - h * 3600000).toISOString(), newest_event_at: new Date(now - (h + 3) * 3600000).toISOString(), hours_since_sync: h, stale_after_hours: 12, is_stale: false, last_error: null })),
     last_backup: { ok: true, at: new Date(now - 2 * 86400000).toISOString(), bytes: 75000 },
-    sync: { enabled_on_this_server: true, every_hours: 3, next_run_at: nextRun, last_sync: { kind: 'sync', trigger: 'schedule', host: 'chandra-server', started_at: new Date(now - 3600000).toISOString(), finished_at: new Date(now - 3590000).toISOString(), ok: true }, last_backup_run: null, server_started_at: new Date(now - 86400000).toISOString() },
+    sync: { enabled_on_this_server: true, sync_hours: [10, 21], next_run_at: nextRun, last_sync: { kind: 'sync', trigger: 'schedule', host: 'chandra-server', started_at: new Date(now - 3600000).toISOString(), finished_at: new Date(now - 3590000).toISOString(), ok: true }, last_backup_run: null, server_started_at: new Date(now - 86400000).toISOString() },
     push: { configured: false, subscriptions: 0, public_key: null },
   };
 }

@@ -49,11 +49,4 @@ export const inFuture = (iso) => {
   return mins < 60 ? `in ${mins} min` : `in ${Math.floor(mins / 60)} h ${mins % 60} min`;
 };
 
-// One emoji per activity. Only the week row uses emoji; everything else uses line icons.
-export const EMOJI = {
-  strength: '🏋️', run: '🏃', walk: '🚶', row: '🚣', hiit: '🔥', cycle: '🚴', hike: '🥾', swim: '🏊',
-  elliptical: '⛷️', stairs: '🪜', mobility: '🧘', rest: '😴', aerobic: '🏃', other: '💪',
-};
-export const emojiFor = (item) => EMOJI[item.activity_class] || EMOJI[item.type] || EMOJI[item.kind] || EMOJI.other;
-
 export const TYPE_LABEL = { aerobic: 'Aerobic', strength: 'Strength', hiit: 'HIIT', mobility: 'Mobility', rest: 'Rest' };
