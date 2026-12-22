@@ -8,7 +8,8 @@ import { Pill, Skeleton, StateBanner } from '../components/Common.jsx';
 import { useToast } from '../components/Toasts.jsx';
 import { ago, dateTime, inFuture, num } from '../lib/format.js';
 
-const SWITCHES = [['morning_plan', 'Morning plan', "Today's session, each morning"], ['evening_unlogged', 'Evening nudge', 'If a planned session is not logged by evening'], ['new_award', 'New awards', 'Plaques, pieces and records'], ['stale_data', 'Stale data', 'When a source has not synced for 12 hours'], ['weekly_review', 'Weekly review', 'Sunday evening']];
+const hour12 = (h) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+const SWITCHES = [['morning_plan', 'Morning plan', "Today's session, each morning"], ['evening_unlogged', 'Evening nudge', 'If a planned session is not logged by evening'], ['new_award', 'New awards', 'Plaques, pieces and records'], ['stale_data', 'Stale data', 'When a source has not synced for 14 hours'], ['weekly_review', 'Weekly review', 'Sunday evening']];
 const SOURCE_NAME = { hevy_api: 'Hevy (strength)', healthfit_workouts: 'Apple Watch workouts', healthfit_health: 'Apple Watch health' };
 
 function b64(key) {
@@ -110,7 +111,7 @@ function Sync({ s, reload }) {
   const state = (r) => (r.running ? (Date.now() - new Date(r.started_at) > 15 * 60000 ? 'stuck' : 'running') : r.ok ? 'ok' : 'failed');
   return (
     <div className="card"><h3><span><RefreshCw size={18} /> Sync</span><button className="btn pri" disabled={busy} onClick={run}>{busy ? 'Syncing…' : 'Sync now'}</button></h3>
-      <div className="kv"><span>Automatic sync</span><b>{sync.enabled_on_this_server ? `every ${sync.every_hours} hours` : 'off on this server'}</b></div>
+      <div className="kv"><span>Automatic sync</span><b>{sync.enabled_on_this_server ? `daily at ${sync.sync_hours.map(hour12).join(' and ')}` : 'off on this server'}</b></div>
       <div className="kv"><span>Next run</span><b>{sync.next_run_at ? inFuture(sync.next_run_at) : '–'}</b></div>
       <div className="kv"><span>Last run</span><b>{last ? `${ago(last.finished_at || last.started_at)} · ${last.ok ? 'ok' : 'had errors'}` : '–'}</b></div>
       <div className="kv"><span>Last backup</span><b>{s.last_backup ? `${ago(s.last_backup.at)}${s.last_backup.ok ? '' : ' · failed'}` : '–'}</b></div>
@@ -146,7 +147,7 @@ export default function Settings() {
                   <div key={x.source} className="kv"><span>{SOURCE_NAME[x.source] || x.source}</span>
                     <b style={{ color: x.is_stale ? 'var(--bad)' : undefined }}>{x.last_success_at ? ago(x.last_success_at) : 'never'}{x.is_stale ? ' · stale' : ''}</b></div>
                 ))}
-                <div className="note">A source counts as stale after 12 hours without a successful sync.</div>
+                <div className="note">A source counts as stale after {data.sources[0]?.stale_after_hours ?? 14} hours without a successful sync (Sync now counts).</div>
               </div>
               <div className="card"><h3><span><UserRound size={18} /> Profile and goals</span></h3>
                 <div className="kv"><span>Time zone</span><b>{data.profile.timezone}</b></div>

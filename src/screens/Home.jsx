@@ -1,11 +1,19 @@
 import { useMemo, useState } from 'react';
-import { Check, CircleAlert, CircleCheck, CircleDashed, CircleX, Circle, Dumbbell, HeartPulse, Minus, Moon, TrendingUp, TriangleAlert } from 'lucide-react';
+import { Activity, Bike, CircleAlert, CircleCheck, CircleDashed, CircleX, Circle, Dumbbell, Flame, Footprints, HeartPulse, Minus, Moon, Mountain, PersonStanding, TrendingUp, TriangleAlert, Waves } from 'lucide-react';
 import { useGet } from '../api.js';
 import TopBar from '../components/TopBar.jsx';
 import { Pill, Seg, Skeleton, StateBanner } from '../components/Common.jsx';
 import { Donut, LineChart, Rings, ScoreRing, Sparkline } from '../components/Charts.jsx';
-import { EMOJI, TYPE_LABEL, clock, dayLong, dayShort, emojiFor, hm, monthName, mmss, num, parseYmd, weekday } from '../lib/format.js';
+import { TYPE_LABEL, clock, dayLong, dayShort, hm, monthName, mmss, num, parseYmd, weekday } from '../lib/format.js';
 
+// one line icon per activity, the same set as the other screens; colour follows aerobic / strength / HIIT
+const ACT_ICON = { strength: Dumbbell, hiit: Flame, run: Footprints, walk: Footprints, row: Waves, swim: Waves, cycle: Bike, hike: Mountain, mobility: PersonStanding, rest: Moon, aerobic: HeartPulse };
+const ACT_TYPE = { strength: 'strength', hiit: 'hiit', mobility: 'mobility', rest: 'mobility' };
+function ActIcon({ item, size = 20 }) {
+  const key = item.activity_class || item.type || item.kind;
+  const Ic = ACT_ICON[key] || ACT_ICON[item.type] || Activity;
+  return <Ic size={size} strokeWidth={2} style={{ color: TYPE_COLOR[ACT_TYPE[key] || item.type] || TYPE_COLOR.aerobic }} aria-hidden="true" />;
+}
 const TYPE_COLOR = { aerobic: 'var(--aer)', strength: 'var(--str)', hiit: 'var(--hiit)', mobility: 'var(--rest)' };
 const STATUS = {
   done: [CircleCheck, 'ok', 'Done'], changed: [CircleAlert, 'part', 'Did something different'], missed: [CircleX, 'miss', 'Missed'],
@@ -70,7 +78,7 @@ function SleepTile({ sleep }) {
   const st = sleep.stages_min || {};
   return (
     <div className="tile t-sleep">
-      <div className="lab"><Moon size={15} />Sleep{!sleep.is_today && <span style={{ textTransform: 'none', fontWeight: 600 }}> · {dayShort(sleep.date)}</span>}</div>
+      <div className="lab"><Moon size={15} />Sleep<span style={{ textTransform: 'none', fontWeight: 600 }}> · night of {dayShort(sleep.night_of || sleep.date)}</span></div>
       <div className="row" style={{ justifyContent: 'flex-start', gap: 14 }}>
         <ScoreRing value={sleep.score} />
         <div><div className="val" style={{ fontSize: 22 }}>{hm(sleep.asleep_min)}</div><div className="sm">{clock(sleep.bed_at)} – {clock(sleep.wake_at)}</div></div>
@@ -84,7 +92,7 @@ function SleepTile({ sleep }) {
 function Week({ week }) {
   const [sel, setSel] = useState(week.days.find((d) => d.is_today)?.date);
   const day = week.days.find((d) => d.date === sel);
-  const icons = (items, fut) => items.length ? items.slice(0, 2).map((p, i) => <span key={i} title={p.title}>{emojiFor(p)}</span>) : <span className="none">–</span>;
+  const icons = (items, fut) => items.length ? items.slice(0, 2).map((p, i) => <span key={i} title={p.title}><ActIcon item={p} /></span>) : <span className="none">–</span>;
   return (
     <div className="card">
       <h3><span>This week</span><small>{dayShort(week.start)} – {dayShort(week.end)}</small></h3>
@@ -97,8 +105,6 @@ function Week({ week }) {
         {week.days.map((d) => <button key={d.date} className={`pi ${d.is_future ? 'fut' : ''} ${d.planned.length ? '' : 'none'}`} onClick={() => setSel(d.date)} aria-label={`Planned ${d.planned.map((p) => p.title).join(', ') || 'nothing'}`}>{icons(d.planned)}</button>)}
         <div className="l">Progress</div>
         {week.days.map((d) => { const [Ic, cls] = STATUS[d.status] || STATUS.not_planned; return <div key={d.date} className={`st ${cls}`} title={STATUS[d.status]?.[2]}><Ic size={22} /></div>; })}
-        <div className="l">Done</div>
-        {week.days.map((d) => <button key={d.date} className={`pi ${d.actual.length ? '' : 'none'}`} onClick={() => setSel(d.date)} aria-label={`Done ${d.actual.map((p) => p.title).join(', ') || 'nothing'}`}>{icons(d.actual.filter((a) => a.type !== 'mobility' || a.minutes > 15))}</button>)}
         <div className="l">Activity</div>
         {week.days.map((d) => <div key={d.date}>{d.rings ? <div className="ringtile"><Rings move={d.rings.move_pct} ex={d.rings.exercise_pct} stand={d.rings.stand_pct} /></div> : <div className="pi none">–</div>}</div>)}
       </div>
@@ -153,13 +159,12 @@ function Month({ month }) {
                 <span>{parseYmd(d.date).getDate()}</span>
                 <div className="m">
                   {d.actual.filter((x) => x.type !== 'mobility').slice(0, 2).map((x, k) => <i key={k} style={{ background: TYPE_COLOR[x.type] }} />)}
-                  {d.checked && <Check size={12} strokeWidth={3.5} />}
                   {d.is_future && d.planned.filter((p) => p.type !== 'rest').slice(0, 1).map((p, k) => <i key={k} className="plan" style={{ color: TYPE_COLOR[p.type] }} />)}
                 </div>
               </div>
             ) : <div key={`o${i}`} className="d off" />)}
           </div>
-          <div className="legend">{['aerobic', 'strength', 'hiit'].map((t) => <span key={t}><span className="dot" style={{ background: TYPE_COLOR[t] }} />{TYPE_LABEL[t]}</span>)}<span><Check size={12} strokeWidth={3.5} style={{ color: 'var(--good)' }} /> workout done</span></div>
+          <div className="legend">{['aerobic', 'strength', 'hiit'].map((t) => <span key={t}><span className="dot" style={{ background: TYPE_COLOR[t] }} />{TYPE_LABEL[t]}</span>)}</div>
         </div>
         <div>
           <div className="row" style={{ justifyContent: 'flex-start', gap: 14 }}>
