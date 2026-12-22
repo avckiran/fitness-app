@@ -111,7 +111,7 @@ function Sync({ s, reload }) {
   const state = (r) => (r.running ? (Date.now() - new Date(r.started_at) > 15 * 60000 ? 'stuck' : 'running') : r.ok ? 'ok' : 'failed');
   return (
     <div className="card"><h3><span><RefreshCw size={18} /> Sync</span><button className="btn pri" disabled={busy} onClick={run}>{busy ? 'Syncing…' : 'Sync now'}</button></h3>
-      <div className="kv"><span>Automatic sync</span><b>{sync.enabled_on_this_server ? `daily at ${sync.sync_hours.map(hour12).join(' and ')}` : 'off on this server'}</b></div>
+      <div className="kv"><span>Automatic sync</span><b>{sync.enabled_on_this_server ? (sync.sync_hours ? `daily at ${sync.sync_hours.map(hour12).join(' and ')}` : 'on a schedule') : 'off on this server'}</b></div>
       <div className="kv"><span>Next run</span><b>{sync.next_run_at ? inFuture(sync.next_run_at) : '–'}</b></div>
       <div className="kv"><span>Last run</span><b>{last ? `${ago(last.finished_at || last.started_at)} · ${last.ok ? 'ok' : 'had errors'}` : '–'}</b></div>
       <div className="kv"><span>Last backup</span><b>{s.last_backup ? `${ago(s.last_backup.at)}${s.last_backup.ok ? '' : ' · failed'}` : '–'}</b></div>
