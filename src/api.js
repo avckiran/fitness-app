@@ -57,11 +57,12 @@ export async function call(method, path, body) {
   return send(method, path, body);
 }
 
-// useGet('/home'): { data, error, loading, stale, reload }. Reloads when the app comes back to the front after 2 minutes.
+// useGet('/home'): { data, error, loading, stale, reload } (an empty path loads nothing). Reloads when the app comes back to the front after 2 minutes.
 export function useGet(path) {
   const [s, set] = useState({ data: null, error: null, loading: true, stale: false });
   const last = useRef(0);
   const load = useCallback(async () => {
+    if (!path) return;
     try {
       const r = await get(path);
       last.current = Date.now();
@@ -70,7 +71,7 @@ export function useGet(path) {
       set((p) => ({ ...p, error: e.message, loading: false }));
     }
   }, [path]);
-  useEffect(() => { set((p) => ({ ...p, loading: true })); load(); }, [load]);
+  useEffect(() => { if (!path) { set({ data: null, error: null, loading: false, stale: false }); return; } set((p) => ({ ...p, loading: true })); load(); }, [load, path]);
   useEffect(() => {
     const on = () => { if (document.visibilityState === 'visible' && Date.now() - last.current > 120000) load(); };
     document.addEventListener('visibilitychange', on);

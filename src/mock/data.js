@@ -15,7 +15,7 @@ const PROGRAM_START = addDays(monday(TODAY), -49); // today is in week 8 of 10
 const HORIZON = { id: 'h1', name: 'Horizon 1', start: PROGRAM_START, weeks: 10, weeks_needed: 8, targets: { zone2_min_per_week: 90, strength_sessions_per_week: 3, hiit_sessions_per_week: 1 } };
 
 // ---------------------------------------------------------------- the weekly pattern and what "happened"
-const PATTERN = { 1: ['strength', 'Lower Body'], 2: ['walk', 'Zone 2 Walk'], 3: ['strength', 'Upper Body'], 4: ['hiit', 'HIIT Intervals'], 5: ['elliptical', 'Zone 2 Elliptical'], 6: ['strength', 'Full Body'], 0: ['rest', 'Rest'] };
+const PATTERN = { 1: ['strength', 'Lower Body'], 2: ['walk', 'Zone 2 Walk'], 3: ['strength', 'Upper Body'], 4: ['hiit', 'HIIT Intervals'], 5: ['elliptical', 'Zone 2 Elliptical'], 6: ['strength', 'Full Body'], 0: ['rest', 'Rest and Recovery'] };
 const TYPE_OF = { strength: 'strength', hiit: 'hiit', rest: 'rest', mobility: 'mobility' };
 const typeOf = (c) => TYPE_OF[c] || 'aerobic';
 const WORKOUT = { walk: 'Outdoor Walking', elliptical: 'Elliptical', run: 'Indoor Running', row: 'Rowing', cycle: 'Outdoor Cycling', hiit: 'HIIT', strength: 'Strength Training' };
@@ -137,8 +137,32 @@ const liftList = Object.keys(lifts).map((n) => { const p = lifts[n]; return { ex
   .filter((l) => l.sessions).sort((a, b) => (a.last_date < b.last_date ? 1 : a.last_date > b.last_date ? -1 : b.sessions - a.sessions));
 
 // ---------------------------------------------------------------- the API
-const wkStart = (d) => addDays(d, -dow(d));
+const wkStart = monday;
 const AEROBIC = ['walk', 'run', 'row', 'hike', 'cycle', 'elliptical', 'swim', 'stairs'];
+
+function monthObj(key) {
+  const first = `${key}-01`;
+  const monthDays = []; for (let d = first; d.slice(0, 7) === key; d = addDays(d, 1)) monthDays.push(dayObj(d));
+  const cnt = monthDays.filter((d) => !d.is_future && d.planned.some((p) => p.type !== 'rest'));
+  const mins = { aerobic: 0, strength: 0, hiit: 0 };
+  sessions.filter((s) => s.date.slice(0, 7) === key && s.activity_class !== 'mobility').forEach((s) => { mins[typeOf(s.activity_class)] += s.minutes; });
+  const total = Object.values(mins).reduce((a, b) => a + b, 0);
+  const plan = { aerobic: 50, strength: 35, hiit: 15 };
+  const bench = (key, label, unit, dir, first_v, latest_v, st) => ({ key, label, unit, direction: dir, hyrox_station: st, first_on: addDays(TODAY, -63), first_value: first_v, latest_on: addDays(TODAY, -32), latest_value: latest_v, change: r1(latest_v - first_v), improvement: dir === 'lower_better' ? r1(first_v - latest_v) : r1(latest_v - first_v), results: 2 });
+  return {
+    month: key, is_current: key === TODAY.slice(0, 7), bounds: { first: PROGRAM_START.slice(0, 7), last: TODAY.slice(0, 7) },
+    first_weekday: (dow(first) + 6) % 7, days: monthDays,
+      plan_summary: { planned_days: cnt.length, done: cnt.filter((d) => d.status === 'done').length, changed: cnt.filter((d) => d.status === 'changed').length, missed: cnt.filter((d) => d.status === 'missed').length },
+      mix: { total_minutes: Math.round(total), parts: Object.keys(mins).map((k) => ({ type: k, minutes: Math.round(mins[k]), pct: total ? Math.round((100 * mins[k]) / total) : 0, plan_pct: plan[k] })), targets_are_placeholders: true },
+      assessment: { monthly_due: false, period_end: addDays(first, 30), benchmarks: [bench('row_1000m_s', '1000 m row time', 'seconds', 'lower_better', 292, 276, 'rowing'), bench('run_2km_s', '2 km run time', 'seconds', 'lower_better', 1005, 948, 'running'), bench('wall_ball_unbroken', 'Wall balls unbroken', 'reps', 'higher_better', 14, 22, 'wall_balls')] } 
+  };
+}
+
+function weekObj(start) {
+  const s = monday(start);
+  return { start: s, end: addDays(s, 6), is_current: s === monday(TODAY), bounds: { first: monday(PROGRAM_START), last: monday(TODAY) },
+    ring_goals: { move_kcal: 540, exercise_min: 30, stand_hours: 12 }, days: Array.from({ length: 7 }, (_, i) => dayObj(addDays(s, i))) };
+}
 
 function home() {
   const t = dayObj(TODAY);
@@ -146,25 +170,14 @@ function home() {
   const verdict = ratio < 0.8 ? ['under', 'Under-training'] : ratio < 1.2 ? ['building', 'Building'] : ratio < 1.5 ? ['pushing', 'Pushing'] : ['over', 'Overreaching'];
   const wake = new Date(); wake.setHours(6, 41, 0, 0); const bed = new Date(wake.getTime() - 7.6 * 3600000);
   const hrv = last(hrvAll); const hb = mean(hrvAll.slice(-28));
-  const first = TODAY.slice(0, 8) + '01';
-  const monthDays = []; for (let d = first; d.slice(0, 7) === TODAY.slice(0, 7); d = addDays(d, 1)) monthDays.push(dayObj(d));
-  const cnt = monthDays.filter((d) => !d.is_future && d.planned.some((p) => p.type !== 'rest'));
-  const mins = { aerobic: 0, strength: 0, hiit: 0 };
-  sessions.filter((s) => s.date >= first && s.activity_class !== 'mobility').forEach((s) => { mins[typeOf(s.activity_class)] += s.minutes; });
-  const total = Object.values(mins).reduce((a, b) => a + b, 0);
-  const plan = { aerobic: 50, strength: 35, hiit: 15 };
-  const bench = (key, label, unit, dir, first_v, latest_v, st) => ({ key, label, unit, direction: dir, hyrox_station: st, first_on: addDays(TODAY, -63), first_value: first_v, latest_on: addDays(TODAY, -32), latest_value: latest_v, change: r1(latest_v - first_v), improvement: dir === 'lower_better' ? r1(first_v - latest_v) : r1(latest_v - first_v), results: 2 });
   return {
     as_of: new Date().toISOString(), date: TODAY,
     today: { plan: t.planned, actual: t.actual, status: t.status,
       sleep: { available: true, date: TODAY, night_of: addDays(TODAY, -1), is_today: true, score: 91, efficiency_pct: 91.4, asleep_min: 459, in_bed_min: 502, stages_min: { rem: 104, core: 262, deep: 93, awake: 43 }, bed_at: bed.toISOString(), wake_at: wake.toISOString(), wake_count: 3 },
       load: { available: true, date: TODAY, fitness: ll.fitness, fatigue: ll.fatigue, form: ll.form, today_load: ll.load, ratio, verdict_key: verdict[0], verdict: verdict[1], provisional: false, days_of_data: 200, note: null },
       recovery: { available: true, date: TODAY, hrv_ms: hrv.v, hrv_baseline_ms: r1(hb), hrv_delta_ms: r1(hrv.v - hb), resting_hr: last(rhrAll).v, resting_hr_baseline: r1(mean(rhrAll.slice(-28))), spark_hrv: hrvAll.slice(-10).map((x) => x.v) } },
-    week: { start: wkStart(TODAY), end: addDays(wkStart(TODAY), 6), ring_goals: { move_kcal: 540, exercise_min: 30, stand_hours: 12 }, days: Array.from({ length: 7 }, (_, i) => dayObj(addDays(wkStart(TODAY), i))) },
-    month: { month: TODAY.slice(0, 7), first_weekday: dow(first), days: monthDays,
-      plan_summary: { planned_days: cnt.length, done: cnt.filter((d) => d.status === 'done').length, changed: cnt.filter((d) => d.status === 'changed').length, missed: cnt.filter((d) => d.status === 'missed').length },
-      mix: { total_minutes: Math.round(total), parts: Object.keys(mins).map((k) => ({ type: k, minutes: Math.round(mins[k]), pct: total ? Math.round((100 * mins[k]) / total) : 0, plan_pct: plan[k] })), targets_are_placeholders: true },
-      assessment: { monthly_due: false, period_end: addDays(first, 30), benchmarks: [bench('row_1000m_s', '1000 m row time', 'seconds', 'lower_better', 292, 276, 'rowing'), bench('run_2km_s', '2 km run time', 'seconds', 'lower_better', 1005, 948, 'running'), bench('wall_ball_unbroken', 'Wall balls unbroken', 'reps', 'higher_better', 14, 22, 'wall_balls')] } },
+    week: weekObj(TODAY),
+    month: monthObj(TODAY.slice(0, 7)),
     coach: { notes: [
       { id: 'n1', note_type: 'milestone', subject_date: addDays(TODAY, -1), title: 'Strength sessions on target for three weeks running', summary: 'Squat, bench and rows all moved up. Good steady progress.', next_step: null, approved_at: new Date().toISOString() },
       { id: 'n2', note_type: 'weekly_review', subject_date: addDays(TODAY, -2), title: 'Keep Sunday easy after Thursday HIIT', summary: 'Resting heart rate was a little high Friday. Slept well since.', next_step: 'Walk only on Sunday, add a few minutes to Tuesday Zone 2.', approved_at: new Date().toISOString() },
@@ -267,14 +280,14 @@ function awards() {
 }
 
 function settings() {
-  const now = Date.now(); const nextRun = (() => { const d = new Date(now); d.setMinutes(0, 0, 0); for (const h of [10, 21, 34]) { const t = new Date(d); t.setHours(h); if (t > now) return t.toISOString(); } })();
+  const now = Date.now(); const nextRun = (() => { const d = new Date(now); d.setSeconds(0, 0); for (const [h, m] of [[10, 30], [21, 0], [34, 30]]) { const t = new Date(d); t.setHours(h, m); if (t > now) return t.toISOString(); } })();
   return {
     profile: { timezone: 'America/New_York', hr_max_bpm: 185, hr_zones: [{ zone: 1, from: null, to: 145 }, { zone: 2, from: 146, to: 154 }, { zone: 3, from: 155, to: 163 }, { zone: 4, from: 164, to: 171 }, { zone: 5, from: 172, to: null }], display_units: { weight: 'lb', distance: 'mi', temperature: 'f' } },
     ring_goals: { move_kcal: 540, exercise_min: 30, stand_hours: 12 }, mix_targets: { aerobic: 50, strength: 35, hiit: 15 }, horizon: HORIZON,
     notifications: { morning_plan: true, evening_unlogged: true, new_award: true, stale_data: false, weekly_review: true },
     sources: [['hevy_api', 1], ['healthfit_workouts', 2], ['healthfit_health', 2]].map(([source, h]) => ({ source, last_success_at: new Date(now - h * 3600000).toISOString(), newest_event_at: new Date(now - (h + 3) * 3600000).toISOString(), hours_since_sync: h, stale_after_hours: 12, is_stale: false, last_error: null })),
     last_backup: { ok: true, at: new Date(now - 2 * 86400000).toISOString(), bytes: 75000 },
-    sync: { enabled_on_this_server: true, sync_hours: [10, 21], next_run_at: nextRun, last_sync: { kind: 'sync', trigger: 'schedule', host: 'chandra-server', started_at: new Date(now - 3600000).toISOString(), finished_at: new Date(now - 3590000).toISOString(), ok: true }, last_backup_run: null, server_started_at: new Date(now - 86400000).toISOString() },
+    sync: { enabled_on_this_server: true, sync_times: ['10:30', '21:00'], next_run_at: nextRun, last_sync: { kind: 'sync', trigger: 'schedule', host: 'chandra-server', started_at: new Date(now - 3600000).toISOString(), finished_at: new Date(now - 3590000).toISOString(), ok: true }, last_backup_run: null, server_started_at: new Date(now - 86400000).toISOString() },
     push: { configured: false, subscriptions: 0, public_key: null },
   };
 }
@@ -292,6 +305,8 @@ export async function mockGet(path) {
   await new Promise((r) => setTimeout(r, 120));
   const u = new URL(path, 'http://x'); const p = u.pathname; const q = u.searchParams;
   if (p === '/home') return home();
+  if (p === '/week') return weekObj(q.get('start') || TODAY);
+  if (p === '/month') return { ...monthObj(q.get('month') || TODAY.slice(0, 7)), assessment: home().month.assessment };
   if (p === '/trends') return trends(q.get('range'));
   if (p === '/training') return training(Number(q.get('aerobic_days')) || 90);
   if (p === '/training/lift') return { exercise: q.get('exercise'), points: liftPoints(q.get('exercise')) };
