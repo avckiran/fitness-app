@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Activity, Bike, CircleAlert, CircleCheck, CircleDashed, CircleX, Circle, Dumbbell, Flame, Footprints, HeartPulse, Minus, Moon, Mountain, PersonStanding, TrendingUp, TriangleAlert, Waves } from 'lucide-react';
+import { Activity, Bike, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleDashed, CircleX, Circle, Dumbbell, Flame, Footprints, HeartPulse, Minus, Moon, Mountain, PersonStanding, TrendingUp, TriangleAlert, Waves } from 'lucide-react';
 import { useGet } from '../api.js';
 import TopBar from '../components/TopBar.jsx';
 import { Pill, Seg, Skeleton, StateBanner } from '../components/Common.jsx';
 import { Donut, LineChart, Rings, ScoreRing, Sparkline } from '../components/Charts.jsx';
-import { TYPE_LABEL, clock, dayLong, dayShort, hm, monthName, mmss, num, parseYmd, weekday } from '../lib/format.js';
+import { TYPE_LABEL, addDays, clock, dayLong, dayShort, hm, monthName, mmss, num, parseYmd, weekday } from '../lib/format.js';
 
 // one line icon per activity, the same set as the other screens; colour follows aerobic / strength / HIIT
 const ACT_ICON = { strength: Dumbbell, hiit: Flame, run: Footprints, walk: Footprints, row: Waves, swim: Waves, cycle: Bike, hike: Mountain, mobility: PersonStanding, rest: Moon, aerobic: HeartPulse };
@@ -20,6 +20,20 @@ const STATUS = {
   pending: [CircleDashed, 'pend', 'To do today'], upcoming: [Circle, 'pend', 'Coming up'], not_planned: [Minus, 'pend', 'Not planned'],
 };
 
+// a rest day is always shown the same way, whatever the coach titled the row
+const planName = (p) => (p.type === 'rest' ? 'Rest and Recovery' : p.title);
+
+// the arrows on the week and month cards: back / forward, and a way back to now
+function Nav({ onPrev, onNext, onNow, nowLabel }) {
+  return (
+    <span className="nav">
+      {onNow && <button className="btn" onClick={onNow}>{nowLabel}</button>}
+      <button className="arrow" onClick={onPrev} disabled={!onPrev} aria-label="Previous"><ChevronLeft size={18} /></button>
+      <button className="arrow" onClick={onNext} disabled={!onNext} aria-label="Next"><ChevronRight size={18} /></button>
+    </span>
+  );
+}
+
 // ---------------------------------------------------------------- Today: four coloured tiles
 function PlanTile({ today }) {
   const names = today.plan.filter((p) => p.type !== 'rest').map((p) => p.title);
@@ -28,7 +42,7 @@ function PlanTile({ today }) {
   return (
     <div className="tile t-plan">
       <div className="lab"><Dumbbell size={15} />Today</div>
-      <div className="val">{rest ? 'Rest day' : names.length ? names.join(' + ') : 'Nothing planned'}</div>
+      <div className="val">{rest ? 'Rest and Recovery' : names.length ? names.join(' + ') : 'Nothing planned'}</div>
       <div className="sm">
         {today.status === 'done' && done.length ? `Done: ${done.map((a) => `${a.title} ${a.minutes ? `${a.minutes} min` : ''}`.trim()).join(', ')}` :
           today.status === 'changed' ? `Did ${done.map((a) => a.title).join(', ')} instead` :
@@ -89,20 +103,20 @@ function SleepTile({ sleep }) {
 }
 
 // ---------------------------------------------------------------- This week
-function Week({ week }) {
+function WeekCard({ week, nav }) {
   const [sel, setSel] = useState(week.days.find((d) => d.is_today)?.date);
   const day = week.days.find((d) => d.date === sel);
-  const icons = (items, fut) => items.length ? items.slice(0, 2).map((p, i) => <span key={i} title={p.title}><ActIcon item={p} /></span>) : <span className="none">–</span>;
+  const icons = (items, fut) => items.length ? items.slice(0, 2).map((p, i) => <span key={i} title={planName(p)}><ActIcon item={p} /></span>) : <span className="none">–</span>;
   return (
     <div className="card">
-      <h3><span>This week</span><small>{dayShort(week.start)} – {dayShort(week.end)}</small></h3>
+      <h3><span>{week.is_current !== false ? 'This week' : 'Week'}<small>{dayShort(week.start)} – {dayShort(week.end)}</small></span>{nav}</h3>
       <div className="wk">
         <div />
         {week.days.map((d) => <div key={d.date} className="h">{d.weekday}</div>)}
         <div className="l">&nbsp;</div>
         {week.days.map((d) => <button key={d.date} className={`dn ${d.is_today ? 'is-today' : ''} ${d.is_future ? 'fut' : ''} ${sel === d.date ? 'sel' : ''}`} onClick={() => setSel(d.date)} aria-label={dayLong(d.date)}>{parseYmd(d.date).getDate()}</button>)}
         <div className="l">Planned</div>
-        {week.days.map((d) => <button key={d.date} className={`pi ${d.is_future ? 'fut' : ''} ${d.planned.length ? '' : 'none'}`} onClick={() => setSel(d.date)} aria-label={`Planned ${d.planned.map((p) => p.title).join(', ') || 'nothing'}`}>{icons(d.planned)}</button>)}
+        {week.days.map((d) => <button key={d.date} className={`pi ${d.is_future ? 'fut' : ''} ${d.planned.length ? '' : 'none'}`} onClick={() => setSel(d.date)} aria-label={`Planned ${d.planned.map(planName).join(', ') || 'nothing'}`}>{icons(d.planned)}</button>)}
         <div className="l">Progress</div>
         {week.days.map((d) => { const [Ic, cls] = STATUS[d.status] || STATUS.not_planned; return <div key={d.date} className={`st ${cls}`} title={STATUS[d.status]?.[2]}><Ic size={22} /></div>; })}
         <div className="l">Activity</div>
@@ -111,11 +125,29 @@ function Week({ week }) {
       {day && (
         <div className="daybox">
           <b>{dayLong(day.date)}</b> · {STATUS[day.status]?.[2]}
-          <div>Planned: {day.planned.length ? day.planned.map((p) => p.title).join(', ') : 'nothing'}</div>
+          <div>Planned: {day.planned.length ? day.planned.map(planName).join(', ') : 'Nothing planned'}</div>
           <div>Done: {day.actual.length ? day.actual.map((a) => `${a.title}${a.minutes ? ` (${a.minutes} min)` : ''}`).join(', ') : day.is_future ? '–' : 'nothing logged'}</div>
           {day.rings && <div className="note">Move {num(day.rings.move_kcal)} / {week.ring_goals.move_kcal} kcal · Exercise {day.rings.exercise_min} / {week.ring_goals.exercise_min} min · Stand {day.rings.stand_hours} / {week.ring_goals.stand_hours} h</div>}
         </div>
       )}
+    </div>
+  );
+}
+
+// Moves between weeks: the current one comes with /home, any other is fetched (null means this week)
+function Week({ week: cur }) {
+  const [start, setStart] = useState(null);
+  const r = useGet(start ? `/week?start=${start}` : null);
+  const view = !start ? cur : r.data && r.data.start === start ? r.data : null;
+  const b = cur.bounds;
+  const at = view ? view.start : start;
+  const go = (n) => { const s = addDays(at, 7 * n); setStart(s === cur.start ? null : s); };
+  const nav = b && <Nav onPrev={at > b.first ? () => go(-1) : null} onNext={at < b.last ? () => go(1) : null} onNow={start ? () => setStart(null) : null} nowLabel="This week" />;
+  if (view) return <WeekCard key={view.start} week={view} nav={nav} />;
+  return (
+    <div className="card">
+      <h3><span>Week<small>{dayShort(start)} – {dayShort(addDays(start, 6))}</small></span>{nav}</h3>
+      {r.error ? <div className="empty">{r.error}</div> : <div className="skel" style={{ height: 150 }} />}
     </div>
   );
 }
@@ -143,19 +175,19 @@ function Coach({ coach }) {
 }
 
 // ---------------------------------------------------------------- This month
-function Month({ month }) {
-  const a = month.assessment; const mix = month.mix; const ps = month.plan_summary;
+function MonthCard({ month, assessment, nav }) {
+  const a = assessment; const mix = month.mix; const ps = month.plan_summary;
   const [y, m] = month.month.split('-').map(Number);
   const cells = [...Array(month.first_weekday).fill(null), ...month.days];
   return (
     <div className="card">
-      <h3><span>This month · {monthName(m - 1)}</span><Pill tone="acc">{ps.done} of {ps.planned_days} planned done</Pill></h3>
+      <h3><span>{month.is_current !== false ? `This month · ${monthName(m - 1)}` : `${monthName(m - 1)} ${y}`}</span><span><Pill tone="acc">{ps.done} of {ps.planned_days} planned done</Pill>{nav}</span></h3>
       <div className="cols c2">
         <div>
           <div className="cal">
-            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => <div key={i} className="hd">{x}</div>)}
+            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => <div key={i} className="hd">{x}</div>)}
             {cells.map((d, i) => d ? (
-              <div key={d.date} className={`d ${d.is_today ? 'is-today' : ''} ${d.is_future ? 'fut' : ''}`} title={`${dayLong(d.date)}: ${d.actual.map((x) => x.title).join(', ') || d.planned.map((p) => p.title).join(', ') || 'nothing'}`}>
+              <div key={d.date} className={`d ${d.is_today ? 'is-today' : ''} ${d.is_future ? 'fut' : ''}`} title={`${dayLong(d.date)}: ${d.actual.map((x) => x.title).join(', ') || d.planned.map(planName).join(', ') || 'nothing'}`}>
                 <span>{parseYmd(d.date).getDate()}</span>
                 <div className="m">
                   {d.actual.filter((x) => x.type !== 'mobility').slice(0, 2).map((x, k) => <i key={k} style={{ background: TYPE_COLOR[x.type] }} />)}
@@ -179,6 +211,25 @@ function Month({ month }) {
           ) : <div className="note">No results yet. Your coach asks the questions in chat, then saves them here.</div>}
         </div>
       </div>
+    </div>
+  );
+}
+
+// Moves between months: the current one comes with /home. The monthly assessment box always shows the current month.
+function Month({ month: cur }) {
+  const [key, setKey] = useState(null);
+  const r = useGet(key ? `/month?month=${key}` : null);
+  const view = !key ? cur : r.data && r.data.month === key ? r.data : null;
+  const b = cur.bounds;
+  const at = view ? view.month : key;
+  const go = (n) => { const [y, m] = at.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; setKey(k === cur.month ? null : k); };
+  const nav = b && <Nav onPrev={at > b.first ? () => go(-1) : null} onNext={at < b.last ? () => go(1) : null} onNow={key ? () => setKey(null) : null} nowLabel="This month" />;
+  if (view) return <MonthCard month={view} assessment={cur.assessment} nav={nav} />;
+  const [y, m] = key.split('-').map(Number);
+  return (
+    <div className="card">
+      <h3><span>{monthName(m - 1)} {y}</span>{nav}</h3>
+      {r.error ? <div className="empty">{r.error}</div> : <div className="skel" style={{ height: 220 }} />}
     </div>
   );
 }

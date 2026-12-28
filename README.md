@@ -51,6 +51,7 @@ It then shows up in the Settings picker on its own. Colours that carry meaning (
 - `src/api.js`: login, token, fetch with a saved last-good copy, sample-data switch
 - `src/mock/data.js`: made-up data in the same shapes as the API
 - `src/screens/`: Home, Training, Awards, Settings, Nutrition, Login
+  - Home's week card (Monday to Sunday) and month card have arrows: they call `GET /api/week?start=` and `GET /api/month?month=` (the server must be updated first). The first and last reachable week/month come from `bounds` in `/home`.
 - `src/themes/`: one CSS file per look and the list of looks
 - `src/components/`: charts, medal, plaques, toasts, top bar
 - `src/lib/watcher.js`: spots new awards and celebrates with confetti and toasts
