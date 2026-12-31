@@ -61,6 +61,9 @@ function Strength({ strength }) {
 }
 
 // ---------------------------------------------------------------- aerobic: bars per session (zones) + min/avg/max heart rate on the same dates
+// every aerobic session shows its zones when the Watch recorded them; a session with no zone data is one solid bar
+const zoned = (s) => Array.isArray(s.zone_min) && s.zone_min.some((v) => v > 0);
+
 function Aerobic({ aerobic }) {
   const [cls, setCls] = useState('All');
   const [sel, setSel] = useState(null);
@@ -73,7 +76,7 @@ function Aerobic({ aerobic }) {
   const dim = (s) => cls !== 'All' && s.activity_class !== cls;
   const bars = list.map((s) => ({
     label: dayShort(s.date), dim: dim(s),
-    parts: s.show_zones ? s.zone_min.map((v, i) => ({ v, color: ZC[i] })) : [{ v: s.minutes, color: CLASS_COLOR[s.activity_class] || 'var(--aer)' }],
+    parts: zoned(s) ? s.zone_min.map((v, i) => ({ v, color: ZC[i] })) : [{ v: s.minutes, color: CLASS_COLOR[s.activity_class] || 'var(--aer)' }],
   }));
   const s = sel != null ? list[sel] : null;
   const line = (key, color, w) => list.map((x, i) => [X(i), Y(x[key])]).map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ');
@@ -102,12 +105,12 @@ function Aerobic({ aerobic }) {
           </div>
           <div className="legend">
             {['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4', 'Zone 5'].map((z, i) => <span key={z}><span className="dot" style={{ background: ZC[i] }} />{z}</span>)}
-            <span><span className="dot" style={{ background: CLASS_COLOR.run }} />Run</span><span><span className="dot" style={{ background: CLASS_COLOR.row }} />Row</span>
+            {[...new Set(list.filter((x) => !zoned(x)).map((x) => x.activity_class))].map((c) => <span key={c}><span className="dot" style={{ background: CLASS_COLOR[c] || 'var(--aer)' }} />{CLASS_NAME[c] || c} (no zones)</span>)}
             <span><span className="dot" style={{ background: 'var(--c-hrmin)' }} />Min HR</span><span><span className="dot" style={{ background: 'var(--c-hravg)' }} />Avg HR</span><span><span className="dot" style={{ background: 'var(--c-hrmax)' }} />Max HR</span>
           </div>
           <div className="daybox">
             {s ? <><b>{dayShort(s.date)} · {s.title}</b> · {hm(s.minutes)}{s.distance_mi != null ? ` · ${mi(s.distance_mi)}` : ''}
-              <div>Heart rate: min {s.hr_min} · avg {s.hr_avg} · max {s.hr_max}{s.show_zones ? ` · Zone 2: ${num(s.zone_min[1], 0)} min` : ''}</div></> : <span className="note">Tap a bar or a dot to see that session. Run and row show total time only, no zones.</span>}
+              <div>Heart rate: min {s.hr_min} · avg {s.hr_avg} · max {s.hr_max}{zoned(s) ? ` · Zone 2: ${num(s.zone_min[1], 0)} min` : ''}</div></> : <span className="note">Tap a bar or a dot to see that session.</span>}
           </div>
         </>
       )}

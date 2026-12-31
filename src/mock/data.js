@@ -222,8 +222,8 @@ function training(days = 90) {
   return {
     weekly_load: wk,
     strength: { recent, exercises: liftList },
-    aerobic: { days, classes: [...new Set(aer.map((s) => s.activity_class))], no_zone_classes: ['run', 'row'],
-      sessions: aer.map((s) => ({ session_key: s.key, date: s.date, started_at: `${s.date}T07:30:00-05:00`, activity_class: s.activity_class, title: s.title, minutes: s.minutes, hr_min: s.hr_min, hr_avg: s.hr_avg, hr_max: s.hr_max, distance_mi: s.distance_mi, trimp: s.trimp, zone_min: s.zone_min, show_zones: !['run', 'row'].includes(s.activity_class) })),
+    aerobic: { days, classes: [...new Set(aer.map((s) => s.activity_class))],
+      sessions: aer.map((s) => ({ session_key: s.key, date: s.date, started_at: `${s.date}T07:30:00-05:00`, activity_class: s.activity_class, title: s.title, minutes: s.minutes, hr_min: s.hr_min, hr_avg: s.hr_avg, hr_max: s.hr_max, distance_mi: s.distance_mi, trimp: s.trimp, zone_min: s.zone_min, show_zones: true })),
       capacity: {
         longest_zone2: z2 ? { date: z2.date, activity_class: z2.activity_class, title: z2.title, zone2_min: Math.round(z2.zone_min[1]), total_min: Math.round(z2.minutes) } : null,
         longest_run: longRun ? { date: longRun.date, title: longRun.title, distance_mi: longRun.distance_mi, minutes: Math.round(longRun.minutes) } : null,
